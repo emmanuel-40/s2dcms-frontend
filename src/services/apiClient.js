@@ -210,6 +210,9 @@ class ApiClient {
             'Please check your connection and try again.',
         );
       }
+      if (error instanceof TypeError) {
+        throw new Error('Unable to connect. Please check your internet connection and try again.');
+      }
       throw error;
     }
     clearTimeout(timeoutId);

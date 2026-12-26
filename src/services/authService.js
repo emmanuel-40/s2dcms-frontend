@@ -16,6 +16,25 @@ class AuthService {
     this.user = null;
   }
 
+  async fetchJson(url, options, fallbackMessage) {
+    let response;
+    try {
+      response = await fetch(url, options);
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error('Unable to connect. Please check your internet connection and try again.');
+      }
+      throw error;
+    }
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: fallbackMessage }));
+      throw new Error(error.error || error.message || fallbackMessage);
+    }
+
+    return response;
+  }
+
   // Store user information
   setUser(user) {
     this.user = { ...user };
@@ -46,24 +65,14 @@ class AuthService {
   // Login
   // Backend sets accessToken and refreshToken as HttpOnly cookies.
   async login(email, password) {
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    const response = await this.fetchJson(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       credentials: 'include',
       body: JSON.stringify({ email, password }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        error: 'Login failed',
-      }));
-
-      throw new Error(
-        error.error || error.message || 'Login failed'
-      );
-    }
+    }, 'Login failed');
 
     const data = await response.json();
 
@@ -93,17 +102,25 @@ class AuthService {
 
   refreshPromise = (async () => {
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/auth/refresh-token`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({}),
+      let response;
+      try {
+        response = await fetch(
+          `${API_BASE_URL}/auth/refresh-token`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+            body: JSON.stringify({}),
+          }
+        );
+      } catch (error) {
+        if (error instanceof TypeError) {
+          throw new Error('Unable to connect. Please check your internet connection and try again.');
         }
-      );
+        throw error;
+      }
 
       if (!response.ok) {
         const error = await response.json().catch(() => ({
@@ -153,13 +170,19 @@ class AuthService {
 
   // Register student
   async registerStudent(userData) {
-    const response = await fetch(`${API_BASE_URL}/students/auth/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(userData),
-    });
+    let response;
+    try {
+      response = await fetch(`${API_BASE_URL}/students/auth/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData),
+      });
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error('Unable to connect. Please check your internet connection and try again.');
+      throw error;
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({
@@ -176,12 +199,18 @@ class AuthService {
 
   // Verify email
   async verifyEmail(token) {
-    const response = await fetch(
+    let response;
+    try {
+      response = await fetch(
       `${API_BASE_URL}/students/auth/verify?token=${encodeURIComponent(token)}`,
       {
         method: 'GET',
       }
     );
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error('Unable to connect. Please check your internet connection and try again.');
+      throw error;
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({
@@ -200,7 +229,9 @@ class AuthService {
 
   // Resend verification email
   async resendVerification(email) {
-    const response = await fetch(
+    let response;
+    try {
+      response = await fetch(
       `${API_BASE_URL}/students/auth/resend-verification`,
       {
         method: 'POST',
@@ -210,6 +241,10 @@ class AuthService {
         body: JSON.stringify({ email }),
       }
     );
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error('Unable to connect. Please check your internet connection and try again.');
+      throw error;
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({
@@ -228,13 +263,19 @@ class AuthService {
 
   // Forgot password
   async forgotPassword(email) {
-    const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email }),
-    });
+    let response;
+    try {
+      response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error('Unable to connect. Please check your internet connection and try again.');
+      throw error;
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({
@@ -271,16 +312,22 @@ class AuthService {
 
   // Reset password
   async resetPassword(token, newPassword) {
-    const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        token: encodeURIComponent(token),
-        newPassword,
-      }),
-    });
+    let response;
+    try {
+      response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token: encodeURIComponent(token),
+          newPassword,
+        }),
+      });
+    } catch (error) {
+      if (error instanceof TypeError) throw new Error('Unable to connect. Please check your internet connection and try again.');
+      throw error;
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({
